@@ -28,7 +28,7 @@ eframe = { version = "0.31", default-features = false, features = ["default_font
 egui = "0.31"
 # Tao gives Wry a GTK-backed container on Linux, which keeps the owned
 # Solo Desktop webview usable on both X11 and Wayland.
-tao = "0.35"
+tao = "0.37.2"
 wry = "0.55"
 
 # HTTP poller for /v1/status (uses workspace reqwest)

@@ -201,7 +201,7 @@ cargo build --release -p solo-cli
 
 Build prerequisites:
 
-- Rust 1.88 or newer.
+- Rust 1.89 or newer.
 - Windows: Visual Studio 2022 Build Tools with the "Desktop development
   with C++" workload.
 - Perl in `PATH` for vendored OpenSSL. On Windows,
