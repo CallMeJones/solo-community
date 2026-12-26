@@ -48,7 +48,7 @@ print_literal               = "allow"
 [workspace.package]
 version = "0.12.12"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.89"
 license = "Apache-2.0"
 authors = ["Solo project"]
 repository = "https://github.com/CallMeJones/solo-community"
@@ -83,7 +83,7 @@ solo-steward = { path = "crates/solo-steward", version = "0.12.12" }
 solo-bench   = { path = "crates/solo-bench",   version = "0.12.12" }
 
 # Async runtime
-tokio = { version = "1.43", features = ["full"] }
+tokio = { version = "1.53.3", features = ["full"] }
 async-trait = "0.1.83"
 futures = "0.3.31"
 
@@ -93,7 +93,7 @@ thiserror = "2.0.9"
 
 # Serialization
 serde = { version = "1.0.217", features = ["derive"] }
-serde_json = "1.0.135"
+serde_json = "1.0.157"
 toml = "0.8"
 
 # Logging / tracing / observability
@@ -111,7 +111,7 @@ chrono = { version = "0.4.39", features = ["serde"] }
 # `vendored-openssl` builds OpenSSL inline (no system OPENSSL_DIR needed) but
 # requires Perl in PATH at build time (Strawberry Perl on Windows). End users
 # don't see this — the resulting binary has no runtime OpenSSL dependency.
-rusqlite = { version = "0.38", features = ["bundled-sqlcipher-vendored-openssl", "blob", "functions", "array", "backup"] }
+rusqlite = { version = "0.43", features = ["bundled-sqlcipher-vendored-openssl", "blob", "functions", "array", "backup"] }
 
 # Vector index — hnsw_rs is the chosen sidecar (per ADR-0002 §3 "vector
 # index" risk-1 mitigation). sqlite-vec was previously a workspace dep
@@ -121,7 +121,7 @@ rusqlite = { version = "0.38", features = ["bundled-sqlcipher-vendored-openssl",
 hnsw_rs = "0.3"
 
 # Compression
-zstd = { version = "0.13", features = ["zdict_builder"] }
+zstd = { version = "0.13.4", features = ["zdict_builder"] }
 lz4_flex = "0.11"
 flate2 = "1"
 
@@ -141,8 +141,8 @@ zeroize = { version = "1.8", features = ["derive"] }
 hex = "0.4"
 getrandom = "0.2"
 
-# Connection pool — async-native; pinned to 0.13 per ADR-0003 P8-A
-deadpool-sqlite = { version = "0.13", features = ["bundled-sqlcipher-vendored-openssl"] }
+# Connection pool — keep its rusqlite version aligned with the workspace above.
+deadpool-sqlite = { version = "0.15", features = ["bundled-sqlcipher-vendored-openssl"] }
 
 # Concurrency primitives — used by hnsw_rs and our test stubs.
 parking_lot = "0.12"
@@ -163,7 +163,9 @@ sysinfo = { version = "0.32", default-features = false, features = ["system"] }
 axum = "0.8"
 tower = "0.5"
 tower-http = { version = "0.6", features = ["trace", "cors", "validate-request", "auth"] }
-rmcp = { version = "1.7", features = ["server", "transport-io"] }
+# Keep the Streamable HTTP client transports out of the dependency graph.
+# scripts/audit_rust_dependencies.sh verifies this for RUSTSEC-2026-0462.
+rmcp = { version = "=1.7.0", default-features = false, features = ["base64", "macros", "server", "transport-io"] }
 # `reqwest` for the Anthropic LLM HTTP backend (Y.3.b). rustls-tls
 # rather than native-tls so we don't pull in OpenSSL twice (rusqlite
 # already bundles it). `json` enables `.json()` serializers/parsers.
@@ -206,12 +208,12 @@ bytemuck = { version = "1.21", features = ["derive"] }
 unicode-normalization = "0.1"
 
 # Document parsing. `pdf-extract`, `html2text`, `csv`, and `calamine` are
-# pure-Rust. Calamine's MSRV matches Solo's workspace MSRV 1.88.
+# pure-Rust. Calamine's MSRV matches Solo's workspace MSRV 1.89.
 pdf-extract = "0.12"
 html2text = "0.13"
 csv = "1.4"
-calamine = "0.36"
-zip = { version = "7.2", default-features = false }
+calamine = "0.39"
+zip = { version = "9.0.5", default-features = false }
 quick-xml = "0.41"
 
 # v0.9.0 P3: bundled CPU sentence-transformer embedder.
@@ -273,5 +275,5 @@ opt-level = 0
 # Workspace-wide impact: solo-cli's debug binaries shrink ~30-50 %,
 # `cargo test` link times speed up, target-dir grows more slowly.
 # Stable since Rust 1.71 (`line-tables-only` value); workspace MSRV
-# is 1.88 so safe.
+# is 1.89 so safe.
 debug = "line-tables-only"

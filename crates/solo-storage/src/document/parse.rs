@@ -1792,8 +1792,11 @@ fn parse_zip_manifest(path: &Path, mime_type: &str) -> Result<String, ParseError
         let file = archive
             .by_index(idx)
             .map_err(|e| ParseError::Archive(format!("zip archive entry {idx}: {e}")))?;
+        let raw_name = file
+            .name()
+            .map_err(|e| ParseError::Archive(format!("zip archive entry {idx} name: {e}")))?;
         let name =
-            safe_zip_entry_name(file.name(), file.enclosed_name().is_some()).map_err(|entry| {
+            safe_zip_entry_name(&raw_name, file.enclosed_name().is_some()).map_err(|entry| {
                 ParseError::Archive(format!("zip archive entry has unsafe path: {entry}"))
             })?;
         total_uncompressed = total_uncompressed.saturating_add(file.size());
@@ -1956,8 +1959,11 @@ fn validate_office_package(
         let file = archive
             .by_index(idx)
             .map_err(|e| kind.parse_error(format!("{} package entry {idx}: {e}", kind.label())))?;
+        let raw_name = file.name().map_err(|e| {
+            kind.parse_error(format!("{} package entry {idx} name: {e}", kind.label()))
+        })?;
         let name =
-            safe_zip_entry_name(file.name(), file.enclosed_name().is_some()).map_err(|entry| {
+            safe_zip_entry_name(&raw_name, file.enclosed_name().is_some()).map_err(|entry| {
                 kind.parse_error(format!(
                     "{} package entry has unsafe path: {entry}",
                     kind.label()
@@ -2205,7 +2211,10 @@ fn pptx_slide_part_names_by_filename(
         let file = archive
             .by_index(idx)
             .map_err(|e| ParseError::Presentation(format!("pptx package entry {idx}: {e}")))?;
-        let name = file.name().replace('\\', "/");
+        let name = file
+            .name()
+            .map_err(|e| ParseError::Presentation(format!("pptx package entry {idx} name: {e}")))?
+            .replace('\\', "/");
         if name.starts_with("ppt/slides/slide")
             && name.ends_with(".xml")
             && pptx_slide_number(&name).is_some()

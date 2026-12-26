@@ -107,14 +107,8 @@ jobs:
       - name: Install pinned cargo-audit
         run: cargo install cargo-audit --version 0.22.2 --locked
 
-      - name: Verify patched glib soundness backport
-        run: bash scripts/verify_patched_glib.sh
-
       - name: Reject known Rust vulnerabilities
-        # GTK3 cannot move past glib 0.18. The ignored advisory is fixed in
-        # the vendored source and verified immediately above; deny every other
-        # current or future unsoundness advisory.
-        run: cargo audit --deny unsound --ignore RUSTSEC-2024-0429
+        run: bash scripts/audit_rust_dependencies.sh
 
   community-web:
     name: Community Web
@@ -208,7 +202,7 @@ jobs:
         with:
           # Exercise the declared minimum supported Rust version on every PR.
           # Windows and release jobs separately exercise current stable.
-          toolchain: 1.88.0
+          toolchain: 1.89.0
           # `clippy` is the only non-default component used below;
           # The pinned rust-toolchain action ships rustc + cargo by
           # default. List explicitly for the file to be self-documenting.

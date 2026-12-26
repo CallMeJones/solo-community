@@ -513,7 +513,7 @@ fn package_asset_blobs_into_connection(
                 expected_stored_size as i64,
                 &encryption_alg,
                 ASSET_BACKUP_VERSION,
-                ZeroBlob(expected_stored_size as i32),
+                ZeroBlob(expected_stored_size),
             ],
         )
         .map_err(|e| Error::storage(format!("insert asset backup row {storage_path}: {e}")))?;
